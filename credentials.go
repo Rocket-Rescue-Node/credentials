@@ -140,6 +140,9 @@ func (ac *AuthenticatedCredential) Base64URLDecode(username string, password str
 	if err != nil {
 		return err
 	}
+	if newCred.Credential == nil {
+		return MissingCredentialError
+	}
 
 	ac.Pb().Reset()
 	proto.Merge(ac.Pb(), newCred.Pb())

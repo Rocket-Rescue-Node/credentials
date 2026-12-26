@@ -2,6 +2,7 @@ package credentials
 
 import (
 	"encoding/base64"
+	"errors"
 	"sync"
 	"testing"
 	"time"
@@ -74,6 +75,27 @@ func TestBase64URLDecodeErrors(t *testing.T) {
 			err := ac.Base64URLDecode(tc.username, tc.password)
 			if err == nil {
 				t.Errorf("Expected error for %s, got nil", tc.name)
+			}
+		})
+	}
+}
+
+// TestBase64URLDecodeMissingCredential tests passwords which are valid protos, but have no inner Credential
+func TestBase64URLDecodeMissingCredential(t *testing.T) {
+	testCases := []struct {
+		name     string
+		password string
+	}{
+		{"EmptyPassword", ""},
+		{"OnlyMac", base64.URLEncoding.EncodeToString([]byte{0x12, 0x00})},
+	}
+
+	for _, tc := range testCases {
+		t.Run(tc.name, func(t *testing.T) {
+			var ac AuthenticatedCredential
+			err := ac.Base64URLDecode("", tc.password)
+			if !errors.Is(err, MissingCredentialError) {
+				t.Errorf("Expected MissingCredentialError, got %v", err)
 			}
 		})
 	}
